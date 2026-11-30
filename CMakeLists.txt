@@ -36,7 +36,7 @@ option(CAIRN_UNICODE "Build cairn.precis on alef, for CASEMAPPING=rfc7613" OFF)
 if(CAIRN_UNICODE)
   cme_declare_port(NAME alef PROVIDES alef
     GITHUB_REPOSITORY j4niwzis/alef
-    GIT_TAG 5f5e1fe23b6bbd98628173b0a2d86fc521c7493a
+    GIT_TAG 0331a1ae794da2b50f0f976ca5131e1624d51f26
     LICENSE AGPL-3.0-only
     TARGETS alef)
   cme_find_package(alef REQUIRED COMPONENTS precis)
