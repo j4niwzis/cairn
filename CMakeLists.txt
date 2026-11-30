@@ -59,6 +59,38 @@ target_compile_options(cairn PUBLIC
   $<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-fconstexpr-steps=${CAIRN_CONSTEXPR_STEPS}>)
 add_library(cairn::cairn ALIAS cairn)
 
+# ---- What this library is, said by the library; and installing it ----
+#
+# A consumer writes find_package(cairn) and this says the rest: where it
+# comes from, what it needs, and what it produces -- installed beside the
+# library by cmake-everywhere, under share/cmake-everywhere/ports, so that a
+# prefix that has cairn describes it too.
+if(COMMAND cme_declare_port)
+  set(cairn_depends splice)
+  if(CAIRN_UNICODE)
+    list(APPEND cairn_depends "alef[precis]")
+  endif()
+  cme_declare_port(
+    NAME cairn
+    PROVIDES cairn
+    VERSION ${PROJECT_VERSION}
+    GITHUB_REPOSITORY j4niwzis/cairn
+    GIT_TAG main
+    LICENSE AGPL-3.0-only
+    DEPENDS ${cairn_depends}
+    TARGETS cairn::cairn)
+endif()
+# The library, its module interface units -- a consumer compiles its own
+# binary interfaces from them -- and a package: find_package(cairn) on a
+# machine that has it installed finds it there, as cairn::cairn and cairn,
+# and what it needs again from the ports it came from. It had none: built
+# once and installed, it was not there for what needed it, which built it
+# again from source.
+option(CAIRN_INSTALL "Install cairn and its CMake package" ${PROJECT_IS_TOP_LEVEL})
+if(CAIRN_INSTALL)
+  cme_install_package(cairn)
+endif()
+
 
 # The tests: googletest's, as a module, from cmake-everywhere, as mux's are.
 # The static_asserts in them are checked while they compile; the TESTs run.
