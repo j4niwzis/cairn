@@ -23,7 +23,7 @@ set(SPLICE_CONSTEXPR_STEPS 100000000 CACHE STRING
   "clang's -fconstexpr-steps for splice, as cairn and its family set it")
 cme_declare_port(NAME splice PROVIDES splice
   GITHUB_REPOSITORY j4niwzis/splice
-  GIT_TAG 8a7755a335917daf3bbfc54ef8a3a160f8445d15
+  GIT_TAG bd954488a8b49ce541135398c6318df7ca78984e
   LICENSE GPL-3.0-only
   TARGETS splice)
 cme_options(splice "SPLICE_TESTS OFF")
@@ -36,7 +36,7 @@ option(CAIRN_UNICODE "Build cairn.precis on alef, for CASEMAPPING=rfc7613" OFF)
 if(CAIRN_UNICODE)
   cme_declare_port(NAME alef PROVIDES alef
     GITHUB_REPOSITORY j4niwzis/alef
-    GIT_TAG 231e934f78a6757a4fa7bacf17d518a193cfe74d
+    GIT_TAG 5f5e1fe23b6bbd98628173b0a2d86fc521c7493a
     LICENSE AGPL-3.0-only
     TARGETS alef)
   cme_find_package(alef REQUIRED COMPONENTS precis)
