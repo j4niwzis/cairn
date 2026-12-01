@@ -146,11 +146,14 @@ if(CAIRN_FUZZ)
   target_compile_options(cairn-parse-fuzz PRIVATE -fsanitize=fuzzer,address,undefined)
   target_link_options(cairn-parse-fuzz PRIVATE -fsanitize=fuzzer,address,undefined)
   # The distribution's libFuzzer is built on libstdc++ (its own, in std::__cxx11,
-  # apart from libc++'s std::__1): linked beside it. The driver puts libFuzzer
-  # after every library, and the distribution's linker drops a library nothing
-  # needed yet (--as-needed): so libstdc++ is kept whether needed yet or not.
+  # apart from libc++'s std::__1): linked beside it. The distribution's linker
+  # drops a library nothing needed yet (--as-needed): so libstdc++ is kept
+  # whether needed yet or not. And named by its file: clang with
+  # -stdlib=libc++ takes -lstdc++ for "the C++ library" and links libc++ in
+  # its place, twice -- libFuzzer's 800 references to libstdc++ were left
+  # undefined.
   target_link_options(cairn-parse-fuzz PRIVATE LINKER:--no-as-needed)
-  target_link_libraries(cairn-parse-fuzz PRIVATE stdc++)
+  target_link_libraries(cairn-parse-fuzz PRIVATE -l:libstdc++.so.6)
 endif()
 
 # How fast each grammar reads lines (benchmarks/parse_benchmark.cc).
