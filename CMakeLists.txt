@@ -19,7 +19,7 @@ endif()
 # splice: the variant cairn's errors, casemappings and messages are held
 # in, and the visiting. The family's step count, so that all of them share
 # one std.
-set(SPLICE_CONSTEXPR_STEPS 300000000 CACHE STRING
+set(SPLICE_CONSTEXPR_STEPS 100000000 CACHE STRING
   "clang's -fconstexpr-steps for splice, as cairn and its family set it")
 cme_declare_port(NAME splice PROVIDES splice
   GITHUB_REPOSITORY j4niwzis/splice
@@ -42,7 +42,7 @@ if(CAIRN_UNICODE)
   cme_find_package(alef REQUIRED COMPONENTS precis)
 endif()
 
-set(CAIRN_CONSTEXPR_STEPS 300000000 CACHE STRING
+set(CAIRN_CONSTEXPR_STEPS 100000000 CACHE STRING
   "clang's -fconstexpr-steps for cairn and what imports it, as its family sets it")
 
 # One library, its modules in one file set.
@@ -55,9 +55,39 @@ if(CAIRN_UNICODE)
   target_sources(cairn PUBLIC FILE_SET CXX_MODULES BASE_DIRS src FILES src/precis.cc)
   target_link_libraries(cairn PUBLIC alef)
 endif()
-target_compile_options(cairn PUBLIC
-  $<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-fconstexpr-steps=${CAIRN_CONSTEXPR_STEPS}>
-  $<$<AND:$<COMPILE_LANG_AND_ID:CXX,Clang>,$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,23>>:-fno-experimental-new-constant-interpreter>)
+# Its constexpr flags, with the old constant interpreter alef needs.
+set(cairn_constexpr_flags
+  "$<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-fconstexpr-steps=${CAIRN_CONSTEXPR_STEPS}>"
+  "$<$<AND:$<COMPILE_LANG_AND_ID:CXX,Clang>,$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,23>>:-fno-experimental-new-constant-interpreter>")
+target_compile_options(cairn PUBLIC ${cairn_constexpr_flags})
+# The same flags put on its dependencies, in place of their own -- found
+# built here or installed -- so that whatever links it takes one set, its
+# own; said again in its installed package (EXTRA), for a consumer that finds
+# it there.
+set(cairn_constexpr_on [=[
+foreach(dependency IN ITEMS @deps@)
+  if(TARGET ${dependency})
+    get_target_property(aliased ${dependency} ALIASED_TARGET)
+    if(aliased)
+      set(dependency ${aliased})
+    endif()
+    get_target_property(options ${dependency} INTERFACE_COMPILE_OPTIONS)
+    if(NOT options)
+      set(options "")
+    endif()
+    list(FILTER options EXCLUDE REGEX "constexpr-steps|new-constant-interpreter")
+    list(APPEND options @flags@)
+    set_target_properties(${dependency} PROPERTIES INTERFACE_COMPILE_OPTIONS "${options}")
+  endif()
+endforeach()
+]=])
+set(deps "alef alef_precis alef_idna splice")
+set(flags "")
+foreach(flag IN LISTS cairn_constexpr_flags)
+  string(APPEND flags " \"${flag}\"")
+endforeach()
+string(CONFIGURE "${cairn_constexpr_on}" cairn_constexpr_on @ONLY)
+cmake_language(EVAL CODE "${cairn_constexpr_on}")
 add_library(cairn::cairn ALIAS cairn)
 
 # ---- What this library is, said by the library; and installing it ----
@@ -89,7 +119,7 @@ endif()
 # again from source.
 option(CAIRN_INSTALL "Install cairn and its CMake package" ${PROJECT_IS_TOP_LEVEL})
 if(CAIRN_INSTALL)
-  cme_install_package(cairn)
+  cme_install_package(cairn EXTRA "${cairn_constexpr_on}")
 endif()
 
 
