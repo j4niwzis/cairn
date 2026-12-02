@@ -19,7 +19,7 @@ endif()
 # splice: the variant cairn's errors, casemappings and messages are held
 # in, and the visiting. The family's step count, so that all of them share
 # one std.
-set(SPLICE_CONSTEXPR_STEPS 100000000 CACHE STRING
+set(SPLICE_CONSTEXPR_STEPS 300000000 CACHE STRING
   "clang's -fconstexpr-steps for splice, as cairn and its family set it")
 cme_declare_port(NAME splice PROVIDES splice
   GITHUB_REPOSITORY j4niwzis/splice
@@ -42,7 +42,7 @@ if(CAIRN_UNICODE)
   cme_find_package(alef REQUIRED COMPONENTS precis)
 endif()
 
-set(CAIRN_CONSTEXPR_STEPS 100000000 CACHE STRING
+set(CAIRN_CONSTEXPR_STEPS 300000000 CACHE STRING
   "clang's -fconstexpr-steps for cairn and what imports it, as its family sets it")
 
 # One library, its modules in one file set.
@@ -56,7 +56,8 @@ if(CAIRN_UNICODE)
   target_link_libraries(cairn PUBLIC alef)
 endif()
 target_compile_options(cairn PUBLIC
-  $<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-fconstexpr-steps=${CAIRN_CONSTEXPR_STEPS}>)
+  $<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-fconstexpr-steps=${CAIRN_CONSTEXPR_STEPS}>
+  $<$<AND:$<COMPILE_LANG_AND_ID:CXX,Clang>,$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,23>>:-fno-experimental-new-constant-interpreter>)
 add_library(cairn::cairn ALIAS cairn)
 
 # ---- What this library is, said by the library; and installing it ----
